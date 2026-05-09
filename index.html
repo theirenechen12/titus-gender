@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titus's Daily Gender</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background 0.8s ease;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 48px 64px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      max-width: 480px;
+      width: 90%;
+    }
+
+    .title {
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 12px;
+    }
+
+    .name {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .label {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 24px;
+    }
+
+    .gender {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      margin-bottom: 16px;
+    }
+
+    .emoji {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .next-change {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.65);
+      margin-top: 28px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 20px;
+    }
+
+    .countdown {
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Today's Determination</div>
+    <div class="name">Titus</div>
+    <div class="label">is currently</div>
+    <div class="emoji" id="emoji"></div>
+    <div class="gender" id="gender"></div>
+    <div class="next-change">
+      Next change in <span class="countdown" id="countdown"></span>
+    </div>
+  </div>
+
+  <script>
+    const genders = [
+      { label: "Male",   emoji: "♂️", bg: "linear-gradient(135deg, #1a78c2, #0d47a1)" },
+      { label: "Female", emoji: "♀️", bg: "linear-gradient(135deg, #e91e8c, #880e4f)" },
+    ];
+
+    // Seed random using the current day (YYYY-MM-DD) so it stays the same all day
+    function getDaySeed() {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      let hash = 0;
+      for (let i = 0; i < dateStr.length; i++) {
+        hash = (hash << 5) - hash + dateStr.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash);
+    }
+
+    function getTodaysGender() {
+      const seed = getDaySeed();
+      return genders[seed % genders.length];
+    }
+
+    function getMidnight() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      return midnight;
+    }
+
+    function formatCountdown(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function render() {
+      const gender = getTodaysGender();
+      document.getElementById('gender').textContent = gender.label;
+      document.getElementById('emoji').textContent = gender.emoji;
+      document.body.style.background = gender.bg;
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = getMidnight();
+      const diff = midnight - now;
+      document.getElementById('countdown').textContent = formatCountdown(diff);
+
+      // If we've crossed midnight, re-render with new gender
+      if (diff <= 0) {
+        render();
+      }
+    }
+
+    // Initial render
+    render();
+    updateCountdown();
+
+    // Update countdown every second
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
